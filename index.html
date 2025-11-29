@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Runner Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #d1d3dc 0%, #d9d7db 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #776e65;
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #bbada0;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+            border-radius: 10px;
+            display: block;
+            cursor: pointer;
+        }
+
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #8f7a66;
+            color: white;
+            transition: all 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #9f8a76;
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            text-align: center;
+            color: #776e65;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 20px;
+            text-align: center;
+            animation: slideIn 0.3s;
+            max-width: 450px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: #776e65;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            color: #776e65;
+            font-size: 16px;
+            margin: 5px 0 15px 0;
+        }
+
+        .character-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .character-card {
+            background: #f9f6f2;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 20px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 130px;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .character-card.selected {
+            border-color: #667eea;
+            background: #e8eaff;
+        }
+
+        .character-icon {
+            font-size: 50px;
+            margin-bottom: 8px;
+        }
+
+        .character-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #776e65;
+            margin-bottom: 3px;
+        }
+
+        .character-desc {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .selected-character {
+            display: inline-block;
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 28px;
+            }
+            #gameCanvas {
+                height: 300px;
+            }
+            .modal-content {
+                padding: 20px 15px;
+                max-height: 80vh;
+            }
+            .modal-content h2 {
+                font-size: 24px;
+                margin-bottom: 8px;
+            }
+            .modal-content p {
+                font-size: 14px;
+                margin: 3px 0 12px 0;
+            }
+            .character-selection {
+                flex-direction: row;
+                gap: 12px;
+                margin: 15px 0;
+            }
+            .character-card {
+                width: 110px;
+                padding: 15px 10px;
+            }
+            .character-icon {
+                font-size: 40px;
+                margin-bottom: 5px;
+            }
+            .character-name {
+                font-size: 16px;
+                margin-bottom: 2px;
+            }
+            .character-desc {
+                font-size: 10px;
+            }
+            button {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+            .info-box {
+                padding: 8px 12px;
+            }
+            .info-label {
+                font-size: 10px;
+            }
+            .info-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 Pet Runner <span class="selected-character" id="selectedChar"></span></h1>
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">Score</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Best</div>
+                <div class="info-value" id="best">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Speed</div>
+                <div class="info-value" id="speed">1x</div>
+            </div>
+        </div>
+        <div style="position: relative;">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+        <div class="controls">
+            <button onclick="showCharacterSelect()">Ganti Karakter</button>
+            <button onclick="startGame()">Main Lagi</button>
+        </div>
+        <div class="instructions">
+           ▶️ <strong>Cara Main:</strong><br>
+             <strong>Laptop atau PC :</strong> Spasi atau klik buat lompat<br>
+             <strong>HP:</strong> Tap layar buat lompat<br>
+             Hindari rintangannya yaw! <br>
+             Gameplay makin cepet lama kelamaan !
+        </div>
+    </div>
+
+    <!-- Character Selection Modal -->
+    <div class="modal" id="characterModal">
+        <div class="modal-content">
+            <h2>Pilih yaa</h2>
+            <p>maw yang mana</p>
+            <div class="character-selection">
+                <div class="character-card" onclick="selectCharacter('cat')">
+                    <div class="character-icon">🐱🟡</div>
+                    <div class="character-name">jissy</div>
+                    <div class="character-desc">Lincah & Cepat</div>
+                </div>
+                <div class="character-card" onclick="selectCharacter('dog')">
+                    <div class="character-icon">🐶🟤</div>
+                    <div class="character-name">molie</div>
+                    <div class="character-desc">Kuat & Tangguh</div>
+                </div>
+            </div>
+            <button onclick="closeCharacterSelect()">Start!</button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal" id="gameOverScreen">
+        <div class="modal-content">
+            <h2>Game Over!</h2>
+            <p>Score: <strong id="finalScore">0</strong></p>
+            <p id="newRecord" style="color: #f59563; display: none;">🎉 NEW RECORD!</p>
+            <button onclick="startGame()">Main Lagi</button>
+            <button onclick="showCharacterSelect()">Ganti Karakter</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = 800;
+        canvas.height = 400;
+
+        let gameRunning = false;
+        let score = 0;
+        let bestScore = parseInt(localStorage.getItem('bestRunnerScore')) || 0;
+        let gameSpeed = 5;
+        let frameCount = 0;
+        let selectedCharacter = localStorage.getItem('selectedCharacter') || 'cat';
+
+        const player = {
+            x: 100,
+            y: 300,
+            width: 50,
+            height: 50,
+            jumping: false,
+            velocity: 0,
+            gravity: 0.8,
+            jumpPower: -15,
+            animFrame: 0
+        };
+
+        const ground = {
+            y: 360,
+            height: 40
+        };
+
+        let obstacles = [];
+        let clouds = [];
+        let particles = [];
+
+        function init() {
+            obstacles = [];
+            clouds = [];
+            particles = [];
+            score = 0;
+            gameSpeed = 5;
+            frameCount = 0;
+            player.y = 300;
+            player.jumping = false;
+            player.velocity = 0;
+            
+            for (let i = 0; i < 3; i++) {
+                clouds.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * 150 + 20,
+                    width: Math.random() * 60 + 40,
+                    speed: Math.random() * 0.5 + 0.3
+                });
+            }
+            
+            document.getElementById('best').textContent = bestScore;
+            document.getElementById('selectedChar').textContent = selectedCharacter === 'cat' ? '🐱' : '🐶';
+            updateScore();
+        }
+
+        function showCharacterSelect() {
+            document.getElementById('characterModal').classList.add('show');
+            updateCharacterCards();
+        }
+
+        function closeCharacterSelect() {
+            document.getElementById('characterModal').classList.remove('show');
+        }
+
+        function selectCharacter(char) {
+            selectedCharacter = char;
+            localStorage.setItem('selectedCharacter', char);
+            updateCharacterCards();
+            document.getElementById('selectedChar').textContent = char === 'cat' ? '🐱' : '🐶';
+        }
+
+        function updateCharacterCards() {
+            document.querySelectorAll('.character-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            const cards = document.querySelectorAll('.character-card');
+            if (selectedCharacter === 'cat') {
+                cards[0].classList.add('selected');
+            } else {
+                cards[1].classList.add('selected');
+            }
+        }
+
+        function jump() {
+            if (!player.jumping && player.y >= ground.y - player.height) {
+                player.jumping = true;
+                player.velocity = player.jumpPower;
+                createParticles(player.x + player.width / 2, player.y + player.height);
+            }
+        }
+
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: Math.random() * -3,
+                    life: 30,
+                    size: Math.random() * 4 + 2
+                });
+            }
+        }
+
+        function updateParticles() {
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2;
+                p.life--;
+                if (p.life <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.fillStyle = `rgba(139, 69, 19, ${p.life / 30})`;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+        }
+
+        function spawnObstacle() {
+            const types = ['cactus', 'rock', 'tall'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            let obstacle = {
+                x: canvas.width,
+                type: type
+            };
+
+            if (type === 'cactus') {
+                obstacle.width = 30;
+                obstacle.height = 50;
+                obstacle.y = ground.y - obstacle.height;
+            } else if (type === 'rock') {
+                obstacle.width = 40;
+                obstacle.height = 30;
+                obstacle.y = ground.y - obstacle.height;
+            } else {
+                obstacle.width = 25;
+                obstacle.height = 70;
+                obstacle.y = ground.y - obstacle.height;
+            }
+
+            obstacles.push(obstacle);
+        }
+
+        function updatePlayer() {
+            player.velocity += player.gravity;
+            player.y += player.velocity;
+
+            if (player.y >= ground.y - player.height) {
+                player.y = ground.y - player.height;
+                player.jumping = false;
+                player.velocity = 0;
+            }
+
+            if (frameCount % 10 === 0 && !player.jumping) {
+                player.animFrame = (player.animFrame + 1) % 2;
+            }
+        }
+
+        function updateObstacles() {
+            obstacles.forEach((obs, index) => {
+                obs.x -= gameSpeed;
+                
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(index, 1);
+                    score += 10;
+                    updateScore();
+                }
+                
+                if (checkCollision(player, obs)) {
+                    endGame();
+                }
+            });
+
+            if (frameCount % 100 === 0) {
+                spawnObstacle();
+            }
+        }
+
+        function updateClouds() {
+            clouds.forEach(cloud => {
+                cloud.x -= cloud.speed;
+                if (cloud.x + cloud.width < 0) {
+                    cloud.x = canvas.width;
+                    cloud.y = Math.random() * 150 + 20;
+                }
+            });
+        }
+
+        function checkCollision(player, obstacle) {
+            const hitboxMargin = 8;
+            return player.x + hitboxMargin < obstacle.x + obstacle.width &&
+                   player.x + player.width - hitboxMargin > obstacle.x &&
+                   player.y + hitboxMargin < obstacle.y + obstacle.height &&
+                   player.y + player.height - hitboxMargin > obstacle.y;
+        }
+
+        function drawPlayer() {
+            const isCat = selectedCharacter === 'cat';
+            
+            if (isCat) {
+                ctx.fillStyle = '#FF9B54';
+                ctx.fillRect(player.x, player.y, player.width, player.height * 0.8);
+                
+                ctx.beginPath();
+                ctx.moveTo(player.x + 5, player.y);
+                ctx.lineTo(player.x + 5, player.y - 10);
+                ctx.lineTo(player.x + 12, player.y);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(player.x + player.width - 12, player.y);
+                ctx.lineTo(player.x + player.width - 5, player.y - 10);
+                ctx.lineTo(player.x + player.width - 5, player.y);
+                ctx.fill();
+                
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath();
+                ctx.arc(player.x + 15, player.y + 15, 6, 0, Math.PI * 2);
+                ctx.arc(player.x + 35, player.y + 15, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(player.x + 15, player.y + 15, 3, 0, Math.PI * 2);
+                ctx.arc(player.x + 35, player.y + 15, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(player.x + 25, player.y + 25, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(player.x + 10, player.y + 30);
+                ctx.lineTo(player.x, player.y + 28);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(player.x + 40, player.y + 30);
+                ctx.lineTo(player.x + 50, player.y + 28);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#FF9B54';
+                ctx.fillRect(player.x + 40, player.y + player.height * 0.5, 15, 8);
+            } else {
+                ctx.fillStyle = '#8B6F47';
+                ctx.fillRect(player.x, player.y, player.width, player.height * 0.8);
+                
+                ctx.beginPath();
+                ctx.arc(player.x + 10, player.y + 5, 8, 0, Math.PI, true);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(player.x + 40, player.y + 5, 8, 0, Math.PI, true);
+                ctx.fill();
+                
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath();
+                ctx.arc(player.x + 15, player.y + 18, 6, 0, Math.PI * 2);
+                ctx.arc(player.x + 35, player.y + 18, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(player.x + 15, player.y + 18, 3, 0, Math.PI * 2);
+                ctx.arc(player.x + 35, player.y + 18, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(player.x + 25, player.y + 28, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(player.x + 25, player.y + 28);
+                ctx.lineTo(player.x + 20, player.y + 35);
+                ctx.lineTo(player.x + 30, player.y + 35);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.fillStyle = '#8B6F47';
+                ctx.fillRect(player.x + 40, player.y + player.height * 0.4, 18, 10);
+            }
+            
+            if (!player.jumping && player.animFrame === 1) {
+                ctx.fillStyle = isCat ? '#FF9B54' : '#8B6F47';
+                ctx.fillRect(player.x + 5, player.y + player.height * 0.8, 8, 15);
+                ctx.fillRect(player.x + player.width - 13, player.y + player.height * 0.8, 8, 15);
+            } else {
+                ctx.fillStyle = isCat ? '#FF9B54' : '#8B6F47';
+                ctx.fillRect(player.x + 10, player.y + player.height * 0.8, 8, 15);
+                ctx.fillRect(player.x + player.width - 18, player.y + player.height * 0.8, 8, 15);
+            }
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obs => {
+                if (obs.type === 'cactus') {
+                    ctx.fillStyle = '#2D5016';
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    ctx.fillRect(obs.x - 8, obs.y + 15, 8, 15);
+                    ctx.fillRect(obs.x + obs.width, obs.y + 15, 8, 15);
+                } else if (obs.type === 'rock') {
+                    ctx.fillStyle = '#666';
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x, obs.y + obs.height);
+                    ctx.lineTo(obs.x + obs.width / 2, obs.y);
+                    ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                }
+            });
+        }
+
+        function drawGround() {
+            ctx.fillStyle = '#8B7355';
+            ctx.fillRect(0, ground.y, canvas.width, ground.height);
+            
+            ctx.strokeStyle = '#6B5344';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < canvas.width; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i - (frameCount * gameSpeed % 40), ground.y);
+                ctx.lineTo(i - (frameCount * gameSpeed % 40), ground.y + 5);
+                ctx.stroke();
+            }
+        }
+
+        function drawClouds() {
+            clouds.forEach(cloud => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(cloud.x, cloud.y, cloud.width / 3, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width / 3, cloud.y, cloud.width / 2.5, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width / 1.5, cloud.y, cloud.width / 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('speed').textContent = (gameSpeed / 5).toFixed(1) + 'x';
+            
+            gameSpeed = 5 + Math.floor(score / 100) * 0.5;
+        }
+
+        function endGame() {
+            gameRunning = false;
+            document.getElementById('finalScore').textContent = score;
+            
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('bestRunnerScore', bestScore);
+                document.getElementById('best').textContent = bestScore;
+                document.getElementById('newRecord').style.display = 'block';
+            } else {
+                document.getElementById('newRecord').style.display = 'none';
+            }
+            
+            document.getElementById('gameOverScreen').classList.add('show');
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawClouds();
+            updateClouds();
+            
+            drawGround();
+            drawPlayer();
+            drawObstacles();
+            drawParticles();
+            
+            updatePlayer();
+            updateObstacles();
+            updateParticles();
+            
+            frameCount++;
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('characterModal').classList.remove('show');
+            init();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!gameRunning) {
+                    startGame();
+                } else {
+                    jump();
+                }
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (!gameRunning) {
+                startGame();
+            } else {
+                jump();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!gameRunning) {
+                startGame();
+            } else {
+                jump();
+            }
+        });
+
+        init();
+        drawClouds();
+        drawGround();
+        drawPlayer();
+        
+        if (!localStorage.getItem('hasPlayedBefore')) {
+            showCharacterSelect();
+            localStorage.setItem('hasPlayedBefore', 'true');
+        }
+    </script>
+</body>
+</html>
